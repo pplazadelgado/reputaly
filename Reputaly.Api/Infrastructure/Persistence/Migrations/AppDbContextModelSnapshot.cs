@@ -78,10 +78,9 @@ namespace Reputaly.API.Infrastructure.Persistence.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("TenantId");
+                    b.HasIndex("LocationId");
 
-                    b.HasIndex("LocationId", "GoogleReviewId")
-                        .IsUnique();
+                    b.HasIndex("TenantId");
 
                     b.ToTable("Reviews");
                 });
@@ -110,6 +109,9 @@ namespace Reputaly.API.Infrastructure.Persistence.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<string>("Vertical")
+                        .HasColumnType("text");
+
                     b.HasKey("Id");
 
                     b.ToTable("Tenants");
@@ -128,7 +130,6 @@ namespace Reputaly.API.Infrastructure.Persistence.Migrations
                         .HasColumnType("text");
 
                     b.Property<string>("GoogleAccountEmail")
-                        .IsRequired()
                         .HasColumnType("text");
 
                     b.Property<string>("GoogleLocationId")
@@ -137,7 +138,7 @@ namespace Reputaly.API.Infrastructure.Persistence.Migrations
                     b.Property<string>("GoogleRefreshToken")
                         .HasColumnType("text");
 
-                    b.Property<DateTime?>("GoogleTokenEspiresAt")
+                    b.Property<DateTime?>("GoogleTokenExpiresAt")
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<bool>("IsActive")
@@ -145,6 +146,9 @@ namespace Reputaly.API.Infrastructure.Persistence.Migrations
 
                     b.Property<string>("Name")
                         .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("ResponseLanguage")
                         .HasColumnType("text");
 
                     b.Property<Guid>("TenantId")
@@ -162,12 +166,19 @@ namespace Reputaly.API.Infrastructure.Persistence.Migrations
                     b.Property<Guid>("TenantId")
                         .HasColumnType("uuid");
 
-                    b.Property<string>("AiPersonality")
+                    b.Property<string>("AiConfig")
                         .IsRequired()
-                        .HasColumnType("text");
+                        .HasColumnType("jsonb");
+
+                    b.Property<bool>("AutoDetectLanguage")
+                        .HasColumnType("boolean");
 
                     b.Property<int>("AutoReplyMinRating")
                         .HasColumnType("integer");
+
+                    b.Property<string>("DefaultResponseLanguage")
+                        .IsRequired()
+                        .HasColumnType("text");
 
                     b.Property<int>("EscalateIfNoReplyHours")
                         .HasColumnType("integer");
@@ -219,7 +230,7 @@ namespace Reputaly.API.Infrastructure.Persistence.Migrations
                     b.HasOne("Reputaly.API.Domain.TenantLocation", "Location")
                         .WithMany()
                         .HasForeignKey("LocationId")
-                        .OnDelete(DeleteBehavior.Restrict)
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.HasOne("Reputaly.API.Domain.Tenant", "Tenant")
@@ -258,7 +269,7 @@ namespace Reputaly.API.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("Reputaly.API.Domain.TenantUser", b =>
                 {
                     b.HasOne("Reputaly.API.Domain.Tenant", "Tenant")
-                        .WithMany()
+                        .WithMany("Users")
                         .HasForeignKey("TenantId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -271,6 +282,8 @@ namespace Reputaly.API.Infrastructure.Persistence.Migrations
                     b.Navigation("Locations");
 
                     b.Navigation("Settings");
+
+                    b.Navigation("Users");
                 });
 #pragma warning restore 612, 618
         }
