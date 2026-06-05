@@ -28,6 +28,9 @@ namespace Reputaly.API.Infrastructure.Persistence.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
+                    b.Property<DateTime?>("AiAnalyzedAt")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<string>("AiDecision")
                         .HasColumnType("text");
 
@@ -41,11 +44,20 @@ namespace Reputaly.API.Infrastructure.Persistence.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<bool>("AutoReplied")
+                        .HasColumnType("boolean");
+
                     b.Property<string>("Content")
                         .HasColumnType("text");
 
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("DetectedLanguage")
+                        .HasColumnType("text");
+
+                    b.Property<string[]>("DetectedTopics")
+                        .HasColumnType("text[]");
 
                     b.Property<DateTime?>("EscalatedAt")
                         .HasColumnType("timestamp with time zone");
@@ -69,6 +81,9 @@ namespace Reputaly.API.Infrastructure.Persistence.Migrations
                     b.Property<DateTime?>("RepliedAt")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<decimal?>("SentimentScore")
+                        .HasColumnType("numeric");
+
                     b.Property<string>("Status")
                         .IsRequired()
                         .HasColumnType("text");
@@ -78,9 +93,10 @@ namespace Reputaly.API.Infrastructure.Persistence.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("LocationId");
+                    b.HasIndex("LocationId", "GoogleReviewId")
+                        .IsUnique();
 
-                    b.HasIndex("TenantId");
+                    b.HasIndex("TenantId", "LocationId", "Status");
 
                     b.ToTable("Reviews");
                 });
@@ -230,7 +246,7 @@ namespace Reputaly.API.Infrastructure.Persistence.Migrations
                     b.HasOne("Reputaly.API.Domain.TenantLocation", "Location")
                         .WithMany()
                         .HasForeignKey("LocationId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.HasOne("Reputaly.API.Domain.Tenant", "Tenant")
