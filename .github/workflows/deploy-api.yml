@@ -1,4 +1,4 @@
-name: Deploy Backend
+name: Build Backend
 
 on:
   push:
@@ -26,13 +26,3 @@ jobs:
       - name: Compilar
         working-directory: ./Reputaly.Api
         run: dotnet build --no-restore --configuration Release
-
-      - name: Instalar herramienta EF Core
-        run: dotnet tool install --global dotnet-ef --version 8.*
-
-      - name: Aplicar migraciones a producción
-        working-directory: ./Reputaly.Api
-        run: dotnet ef database update --connection "${{ secrets.PROD_CONNECTION_STRING }}"
-
-      - name: Disparar despliegue en Render
-        run: curl -X POST "${{ secrets.RENDER_DEPLOY_HOOK_API }}"

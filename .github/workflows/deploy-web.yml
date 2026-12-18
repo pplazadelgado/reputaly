@@ -1,4 +1,4 @@
-name: Deploy Frontend
+name: Build Frontend
 
 on:
   push:
@@ -26,6 +26,3 @@ jobs:
       - name: Compilar
         working-directory: ./reputaly-web
         run: npm run build
-
-      - name: Disparar despliegue en Render
-        run: curl -X POST "${{ secrets.RENDER_DEPLOY_HOOK_WEB }}"
