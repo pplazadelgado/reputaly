@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
     paths:
-      - 'reputaly.web/**'
+      - 'reputaly-web/**'
       - '.github/workflows/deploy-web.yml'
 
 jobs:
@@ -20,11 +20,11 @@ jobs:
           node-version: '20'
 
       - name: Instalar dependencias
-        working-directory: ./reputaly.web
+        working-directory: ./reputaly-web
         run: npm ci
 
       - name: Compilar
-        working-directory: ./reputaly.web
+        working-directory: ./reputaly-web
         run: npm run build
 
       - name: Disparar despliegue en Render
