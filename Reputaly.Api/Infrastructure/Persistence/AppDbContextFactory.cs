@@ -9,20 +9,27 @@ public class AppDbContextFactory : IDesignTimeDbContextFactory<AppDbContext>
 {
     public AppDbContext CreateDbContext(string[] args)
     {
-        // Lee la cadena del appsettings.json (y user-secrets si los hubiera),
-        // el mismo sitio que usa la API. Así no hay dos cadenas que mantener.
+        // Lee la cadena de los mismos sitios que la API: appsettings.json,
+        // user-secrets y variables de entorno. Ninguno es obligatorio, porque en
+        // GitHub Actions no hay appsettings.json: allí la cadena llega con
+        // "dotnet ef database update --connection".
         var config = new ConfigurationBuilder()
             .SetBasePath(Directory.GetCurrentDirectory())
-            .AddJsonFile("appsettings.json", optional: false)
+            .AddJsonFile("appsettings.json", optional: true)
             .AddJsonFile("appsettings.Development.json", optional: true)
             .AddUserSecrets<AppDbContextFactory>(optional: true)
+            .AddEnvironmentVariables()
             .Build();
 
         var connectionString = config.GetConnectionString("DefaultConnection");
 
-        var options = new DbContextOptionsBuilder<AppDbContext>()
-            .UseNpgsql(connectionString)
-            .Options;
+        var builder = new DbContextOptionsBuilder<AppDbContext>();
+        if (string.IsNullOrWhiteSpace(connectionString))
+            builder.UseNpgsql(); // la cadena se asigna después (--connection)
+        else
+            builder.UseNpgsql(connectionString);
+
+        var options = builder.Options;
 
         return new AppDbContext(options, new MigrationTenantContext());
     }
