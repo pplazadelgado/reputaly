@@ -89,7 +89,9 @@ builder.Services.AddAuthorization(options =>
 });
 
 // Data Protection (cifrado de tokens OAuth)
-builder.Services.AddDataProtection();
+builder.Services.AddDataProtection()
+    .SetApplicationName("Reputaly")
+    .PersistKeysToDbContext<AppDbContext>();
 builder.Services.AddScoped<ITokenEncryptionService, TokenEncryptionService>();
 builder.Services.AddScoped<IStripeService, StripeService>();
 builder.Services.AddScoped<IPlanResolver, PlanResolver>();

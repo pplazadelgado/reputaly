@@ -1,10 +1,11 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.AspNetCore.DataProtection.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using Reputaly.API.Domain;
 using Reputaly.API.Infrastructure.Multitenancy;
 
 namespace Reputaly.API.Infrastructure.Persistence;
 
-public class AppDbContext : DbContext
+public class AppDbContext : DbContext, IDataProtectionKeyContext
 {
     private readonly ITenantContext _tenantContext;
 
@@ -19,6 +20,9 @@ public class AppDbContext : DbContext
     public DbSet<TenantLocation> TenantLocations => Set<TenantLocation>();
     public DbSet<TenantSettings> TenantSettings => Set<TenantSettings>();
     public DbSet<Review> Reviews => Set<Review>();
+
+    // Claves de Data Protection (sin filtro por tenant: son globales a la aplicación)
+    public DbSet<DataProtectionKey> DataProtectionKeys => Set<DataProtectionKey>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

@@ -22,6 +22,25 @@ namespace Reputaly.API.Infrastructure.Persistence.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("Microsoft.AspNetCore.DataProtection.EntityFrameworkCore.DataProtectionKey", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("FriendlyName")
+                        .HasColumnType("text");
+
+                    b.Property<string>("Xml")
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("DataProtectionKeys");
+                });
+
             modelBuilder.Entity("Reputaly.API.Domain.Review", b =>
                 {
                     b.Property<Guid>("Id")
@@ -98,7 +117,7 @@ namespace Reputaly.API.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("TenantId", "LocationId", "Status");
 
-                    b.ToTable("Reviews", (string)null);
+                    b.ToTable("Reviews");
                 });
 
             modelBuilder.Entity("Reputaly.API.Domain.Tenant", b =>
@@ -130,7 +149,7 @@ namespace Reputaly.API.Infrastructure.Persistence.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Tenants", (string)null);
+                    b.ToTable("Tenants");
                 });
 
             modelBuilder.Entity("Reputaly.API.Domain.TenantLocation", b =>
@@ -174,7 +193,7 @@ namespace Reputaly.API.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("TenantId");
 
-                    b.ToTable("TenantLocations", (string)null);
+                    b.ToTable("TenantLocations");
                 });
 
             modelBuilder.Entity("Reputaly.API.Domain.TenantSettings", b =>
@@ -208,7 +227,7 @@ namespace Reputaly.API.Infrastructure.Persistence.Migrations
 
                     b.HasKey("TenantId");
 
-                    b.ToTable("TenantSettings", (string)null);
+                    b.ToTable("TenantSettings");
                 });
 
             modelBuilder.Entity("Reputaly.API.Domain.TenantUser", b =>
@@ -238,7 +257,7 @@ namespace Reputaly.API.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("TenantId");
 
-                    b.ToTable("TenantUsers", (string)null);
+                    b.ToTable("TenantUsers");
                 });
 
             modelBuilder.Entity("Reputaly.API.Domain.Review", b =>
